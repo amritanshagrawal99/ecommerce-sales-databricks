@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # setuptools: PySpark 3.5 toPandas() imports distutils, removed in Python 3.12
+      - run: pip install -r requirements-dev.txt setuptools
+      - name: Unit and integration tests (local Spark)
+        run: pytest -q
+      - name: End-to-end local run
+        run: python scripts/run_local.py
+      - name: Check total profit reconciles
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          total = round(pd.read_csv("output/tables/ecommerce_enriched.orders.csv")["profit"].sum(), 2)
+          print("total profit:", total)
+          assert total == 278417.03, total
+          PY
