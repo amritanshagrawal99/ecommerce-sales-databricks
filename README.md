@@ -1,5 +1,7 @@
 # E-commerce Sales Data Processing on Databricks (PySpark)
 
+[![CI](https://github.com/amritanshagrawal99/ecommerce-sales-databricks/actions/workflows/ci.yml/badge.svg)](https://github.com/amritanshagrawal99/ecommerce-sales-databricks/actions/workflows/ci.yml)
+
 This project builds a raw → enriched → aggregate pipeline over the e-commerce sales data (customers, products
 and orders), plus SQL reporting outputs.
 * All transformations are written in **PySpark DataFrame API** code. SQL is used only for the Task 5 outputs and
